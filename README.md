@@ -1,12 +1,12 @@
 # Neoantigen-discovery-V.2
 
-A Nextflow pipeline that finds candidate neoantigens from tumor sequencing data. It is under development.
+A Nextflow pipeline that compares six ways to find candidate neoantigens from tumor sequencing data. It is under development.
 
 ## 1. About this project
 
 Neoantigens are mutated protein fragments found only in tumor cells. The immune system can recognize them, which makes them targets for personalized cancer vaccines [1, 2].
 
-**Objective:** find tumor-specific missense mutations in expressed genes, as candidates for a neoantigen vaccine.
+**Objective:** To compare six versions of a neoantigen discovery pipeline (P1–P6), using reference dataset and find which one detects tumor missense mutations most accurately.
 
 <p align="center">
 <img width="560" alt="Normal tissue and tumor tissue are sequenced to find neoantigens" src="docs/images/overview.png" />
