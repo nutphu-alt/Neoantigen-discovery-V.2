@@ -2,7 +2,7 @@
 nextflow.enable.dsl=2
 
 /*
- * pipeline_7 -- neoantigen discovery: one run, six consensus branches.
+ * Neoantigen discovery: one run, six consensus branches.
  *
  * Everything the branches share is run once; only the consensus, annotation and final
  * tables are done per branch.
