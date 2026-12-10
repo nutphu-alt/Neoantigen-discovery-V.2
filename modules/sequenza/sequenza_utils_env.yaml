@@ -1,0 +1,13 @@
+name: sequenza_utils_env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # sequenza-utils (gc_wiggle, bam2seqz, seqz_binning). PYTHON PINNED ON PURPOSE:
+  # on Python 3.12 every command dies at import (distutils was removed), and on
+  # 3.11 argparse rejects how it registers its subcommands ("conflicting
+  # subparser"). 3.10 works.
+  - bioconda::sequenza-utils=3.0.0=py310h8ea774a_8
+  - python=3.10
+  - samtools=1.24          # bam2seqz runs samtools mpileup
+  - htslib=1.24            # tabix / bgzip

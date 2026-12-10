@@ -1,0 +1,8 @@
+name: vep_download_env
+channels:
+  - conda-forge
+dependencies:
+  # cache_download fetches the VEP cache over HTTPS (curl) instead of INSTALL.pl.
+  # coreutils for `sum` (checked against Ensembl's CHECKSUMS) and `stat`; tar / gzip come from the host.
+  - curl>=8.0
+  - coreutils>=9.0

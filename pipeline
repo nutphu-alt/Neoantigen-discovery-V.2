@@ -1,0 +1,93 @@
+neoantigen v2 -- pipeline_7 layout
+=====================================================================================
+One run, six consensus branches: the shared steps and all five somatic callers run once;
+branches P1-P6 are then built from the same VCFs.
+Defaults are for human samples (GRCh38); see nextflow.config for mouse.
+
+Run:  nextflow run main.nf --mode 3 -profile docker
+      --mode 1 = FastQC on raw reads | 2 = trim + FastQC | 3 = full neoantigen analysis
+      docker is also the default when no -profile is given; without Docker use
+      -profile apptainer or -profile singularity
+      long runs: copy tools/launch_template.sh into a run folder (frees disk space as it goes)
+Results: results_<run date>/  (set the date with --run_date when resuming on a later day)
+
+.
+├── main.nf                         entry workflow; branch table P1-P6 near the consensus stage
+├── nextflow.config                 ALL defaults; tpm_threshold = 1, consensus_min_callers = 2,
+│                                   trace / report / timeline ON
+├── bin/
+│   ├── salmon_tpm.py               gene TPM from Salmon
+│   ├── merge_annotation.R          final tables: VEP + expression + read support + caller vote
+│   ├── run_sequenza.R              human only: Sequenza extract / fit / results for one tumour
+│   └── compare_branches.R          cross-branch comparison tables
+├── modules/
+│   ├── fastqc/ trimmomatic/ bwa/ picard/ prepare_reference/ target_bed/
+│   │   split_n_cigar/ base_score_recalibration/
+│   ├── star/                       index_building, align; quant: 2nd STAR run -> transcriptome BAM
+│   │                               for Salmon (no --outSAMmultNmax 1)
+│   ├── call_variants/
+│   │   ├── gatk/                   gatk_mutect2
+│   │   ├── strelka/                strelka_somatic, filter_strelka_vcf
+│   │   ├── pooled_normal/          merge_normal_bams
+│   │   ├── deepsomatic/            deepsomatic_call, index_deepsomatic_vcf
+│   │   ├── neusomatic/             neusomatic_region_bed, calmd_rna, neusomatic_call,
+│   │   │                           filter_neusomatic_vcf
+│   │   └── muse/                   apply_bqsr_rna, muse_call, filter_muse_vcf
+│   ├── intersect_vcf/
+│   │   ├── intersect_variants.nf   one caller x one sample set (rna_dna | dna_only)
+│   │   └── consensus_callers.nf    unanimous VCF, voted sites-only VCF, caller-vote table -- per branch
+│   ├── ensembl-vep/                cache_download; annotation_VEP, per branch
+│   ├── read_support/               allele counts at the consensus sites, per branch
+│   ├── salmon/                     salmon_reference (rsem transcripts + tx2gene, cached), salmon_quant
+│   │                               (alignment mode, Salmon 2.12.0), salmon_tpm (bin/salmon_tpm.py)
+│   ├── sequenza/                   human only: gc_wiggle (cached), seqz (bam2seqz + binning), fit   Sequenza 3.0.0
+│   ├── merge_annotation/           per branch
+│   └── compare_branches/           runs bin/compare_branches.R once
+├── tools/
+│   ├── launch_template.sh          start / resume a long run
+│   └── hollow_intermediates.py     frees the disk space of finished intermediate files
+└── pipeline                        this file
+
+Branches (set in main.nf, `branch_defs`). Every branch uses Mutect2 + Strelka2 + a third caller:
+  branch                       third caller    a variant must be in
+  P1_deepsomatic_rna_dna       DeepSomatic     every tumour RNA and DNA sample
+  P2_neusomatic_rna_dna        NeuSomatic      every tumour RNA and DNA sample
+  P3_muse_rna_dna              MuSE            every tumour RNA and DNA sample
+  P4_deepsomatic_dna_only      DeepSomatic     every tumour DNA sample
+  P5_neusomatic_dna_only       NeuSomatic      every tumour DNA sample
+  P6_muse_dna_only             MuSE            every tumour DNA sample
+
+Inputs (paths are set in nextflow.config)
+data/
+├── raw_reads/{tumor_rna,tumor_dna,normal_dna}/   <sample>_1.fastq.gz and <sample>_2.fastq.gz
+├── reference/
+│   ├── hg38.fa                     reference genome
+│   ├── hg38_annotation.gtf         gene annotation
+│   ├── known_snps.vcf.gz           known SNPs (e.g. dbSNP)
+│   ├── known_indels.vcf.gz         known indels (e.g. Mills and 1000G)
+│   ├── af-only-gnomad.hg38.vcf.gz  Mutect2 germline resource, with its .tbi (null = off)
+│   └── 1000g_pon.hg38.vcf.gz       Mutect2 panel of normals, with its .tbi (null = off)
+├── adapters/adapters.fa            adapter sequences
+└── reference_cache/                indices and VEP cache, built on the first run
+Exome / panel data: also set target_bed to your capture kit's BED file.
+
+Outputs (results_<run date>/)
+├── trimmed_reads/ aligned_bams/ split_n_cigar/ BQSR_unsplit/     only with publish_intermediates = true
+├── deduplicated_bams/ BQSR/        metrics and tables always; BAMs only with publish_intermediates = true
+├── copy_number/sequenza/<tumour>/  human only: _confints_CP.txt (purity, ploidy), _segments.txt, alternative solutions, plots
+├── tpm_calculation/                shared expression tables from Salmon (expressed = mean_TPM >= 1)
+├── salmon/<sample>/ salmon/star_quant_logs/   quant.sf, lib_format_counts.json
+├── variants/
+│   ├── gatk/ strelka/ deepsomatic/ neusomatic/ muse/     per-tumour VCFs, one run each
+│   └── intersect/<rna_dna|dna_only>/<caller>/            tumor_specific_<caller>.vcf.gz
+├── P1_deepsomatic_rna_dna/ ... P6_muse_dna_only/         one folder per branch:
+│   ├── consensus/                  tumor_specific_all_callers.vcf.gz    (3-of-3)
+│   │                               tumor_specific_voted_callers.vcf.gz  (>= 2 of 3; sites only)
+│   │                               <branch>_consensus_callers.tsv       (who called each site)
+│   ├── annotated/                  consensus_missense.txt, consensus_vep_summary.html
+│   ├── read_support/               consensus_allele_depths.tsv, sample_types.tsv
+│   └── neoantigen_candidates/      neoantigen_candidates.csv, neoantigen_candidates_by_variant.csv
+│                                   (both end with the Consensus and Callers columns)
+├── comparison/                     caller_pass_counts.tsv, branch_summary.tsv, branch_site_matrix.tsv,
+│                                   branch_overlap_unanimous.tsv, branch_overlap_voted.tsv
+└── pipeline_info/                  trace.txt, report.html, timeline.html

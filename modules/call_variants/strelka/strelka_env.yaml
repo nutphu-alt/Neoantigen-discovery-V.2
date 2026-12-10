@@ -1,0 +1,10 @@
+name: strelka_env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # Final release (repository archived 2026-04-20); pulls Python 2.7.
+  # BUILD PINNED ON PURPOSE: the newer noarch rebuild (hdfd78af_2, Nov 2024)
+  # ships a strelka2 binary that segfaults on start-up (verified,
+  # even `strelka2 --version`). h9ee0642_1 passes Strelka's own somatic demo.
+  - bioconda::strelka=2.9.10=h9ee0642_1

@@ -1,8 +1,8 @@
 name: picard_env
 channels:
-  - bioconda
   - conda-forge
+  - bioconda
 dependencies:
-  - picard
-  - openjdk
-  - bcftools
+  - picard=3.5.0
+  - samtools=1.24
+  - openjdk=17                  # Picard 3.5.0 needs >=17; matches the GATK envs

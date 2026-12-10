@@ -1,0 +1,17 @@
+name: sequenza_r_env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # Sequenza R package (extract / fit / results). OLD STACK ON PURPOSE:
+  # r-sequenza 3.0.0 calls iotools::chunk.apply(..., parallel = ), an argument
+  # iotools renamed to CH.PARALLEL in 0.3. Every current build pulls iotools 0.4
+  # and sequenza.extract() then fails ("unused argument (parallel = 1)"). The
+  # last iotools with the old argument, 0.2-5, exists only for R 3.x, so this env
+  # is R 3.6 -- verified on Sequenza's own example (purity 0.90,
+  # ploidy 1.8). It cannot share an env with samtools 1.24 (library conflicts),
+  # hence the separate sequenza_utils_env.yaml.
+  - bioconda::r-sequenza=3.0.0=r36h6115d3f_1
+  - r-iotools=0.2_5
+  - r-base=3.6.3
+  - bioconductor-copynumber=1.26.0

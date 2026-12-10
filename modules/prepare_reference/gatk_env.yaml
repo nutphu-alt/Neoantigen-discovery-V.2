@@ -1,0 +1,9 @@
+name: gatk_env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - gatk4=4.6.2.0
+  - picard=3.5.0
+  - samtools=1.24
+  - openjdk=17

@@ -1,0 +1,8 @@
+name: muse_env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # MuSE 2.1.2 (GPL-2.0-or-later), the last tag before GitHub master began requiring
+  # `MuSE call -n >= 10`. Build h3b3e331_3 (2024-12-10) is the newest linux-64 build.
+  - bioconda::muse=2.1.2=h3b3e331_3

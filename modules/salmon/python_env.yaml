@@ -1,0 +1,6 @@
+name: python_env
+channels:
+  - conda-forge
+dependencies:
+  # bin/salmon_tpm.py uses the standard library only
+  - python=3.12

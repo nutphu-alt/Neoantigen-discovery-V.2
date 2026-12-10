@@ -1,6 +1,7 @@
 name: bwa_env
 channels:
-  - bioconda
   - conda-forge
+  - bioconda
 dependencies:
-  - bwa
+  - bwa=0.7.19
+  - samtools=1.24

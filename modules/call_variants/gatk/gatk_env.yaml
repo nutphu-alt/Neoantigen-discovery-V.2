@@ -1,6 +1,10 @@
-name: hisat2_env
+name: gatk_env
 channels:
-  - bioconda
   - conda-forge
+  - bioconda
 dependencies:
-  - gatk4
+  - gatk4=4.6.2.0
+  - bcftools=1.24
+  - htslib=1.24
+  - samtools=1.24
+  - openjdk=17

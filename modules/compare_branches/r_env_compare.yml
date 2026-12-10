@@ -1,0 +1,6 @@
+name: r_env_compare
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.3.3
