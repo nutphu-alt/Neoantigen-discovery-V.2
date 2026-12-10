@@ -29,7 +29,7 @@ git clone https://github.com/nutphu-alt/Neoantigen-discovery-V.2.git
 cd Neoantigen-discovery-V.2
 ```
 
-**You need:** Linux, Nextflow 26.04.6, Conda and Docker. Mode 3 needs about 16 CPUs and 52 GB of memory.
+**Requirement:** Linux, Nextflow 26.04.6, Conda and Docker. Mode 3 needs about 16 CPUs and 52 GB of memory.
 
 ### Input files
 
