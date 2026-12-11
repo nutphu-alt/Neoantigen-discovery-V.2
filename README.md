@@ -114,6 +114,37 @@ The candidates are in `<branch>/neoantigen_candidates/neoantigen_candidates_by_v
 <br><em>Click to enlarge.</em>
 </p>
 
+### Output columns
+
+Each branch writes `neoantigen_candidates_by_variant.csv`, with one row per mutation and gene. Three example rows from P4 on HCC1395 (IL), with some columns left out:
+
+| SYMBOL | Protein_position | Amino_acids | mean_TPM | Consensus | Callers |
+|---|---|---|---|---|---|
+| TP53 | 175 | R/H | 70.7 | 3-of-3 | gatk;strelka;deepsomatic |
+| TAPBP | 260 | T/R | 58.9 | 2-of-3 | strelka;deepsomatic |
+| COL6A1 | 721 | N/S | 91.6 | 2-of-3 | strelka;deepsomatic |
+
+All columns:
+
+| Columns | Meaning |
+|---|---|
+| `SYMBOL`, `Gene` | Gene name and Ensembl gene ID |
+| `Chromosome`, `Position`, `REF_allele`, `ALT_allele` | Where the mutation is, and the reference and mutant bases |
+| `Feature`, `Strand`, `CANONICAL` | Transcript used for the row (Ensembl ID), its strand, and `YES` if it is the canonical transcript |
+| `cDNA_position`, `CDS_position`, `Protein_position` | Position of the mutation in the transcript and in the protein |
+| `Codons`, `Amino_acids` | Codon and amino acid change, reference/mutant (`R/H` = arginine to histidine) |
+| `TPM_<sample>`, `mean_TPM` | Gene expression in each tumor RNA sample, and their mean |
+| `n_transcripts` | Number of transcripts with this mutation |
+| `DNA_ALT_reads`, `RNA_ALT_reads` | Reads with the mutation, added up over the tumor DNA or RNA samples |
+| `DNA_VAF_mean`, `RNA_VAF_mean` | Mean fraction of reads with the mutation (variant allele frequency) |
+| `Clonal` | `clonal` (in all tumor cells), `subclonal` (in some), `low_depth` (too few reads to tell) or `no_cnv_data` (chrX or chrY, human only) |
+| `other_protein_changes` | The same mutation's change in other transcripts, e.g. `R43H` |
+| `NMD_flag` | Whether the transcript is broken down by nonsense-mediated decay: `no`, `representative` (this transcript) or `other_isoforms` |
+| `representative_from` | How the row's transcript was chosen: `PICK` (VEP's choice), `CANONICAL` or `most_common` |
+| `Consensus`, `Callers` | `3-of-3` or `2-of-3`, and which callers found the mutation |
+
+`neoantigen_candidates.csv` has one row per transcript instead, with the full Ensembl VEP annotation [20].
+
 ## 3. Results
 
 We tested the pipeline on two cancer cell lines with known mutations: HCC1395 (data from two centers, IL and FD) [5, 6] and HCC1143 [4].
