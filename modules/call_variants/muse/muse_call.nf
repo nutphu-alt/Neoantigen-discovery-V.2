@@ -3,7 +3,7 @@ process muse_call {
 
     tag "${sample_type}_${tumor_id}_vs_normal"
     label 'process_medium'
-    publishDir { "${params.outdir}/variants/muse/${sample_type}" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/variants/muse/${sample_type}" }, mode: 'copy'
 
     conda "${moduleDir}/muse_env.yaml"
 

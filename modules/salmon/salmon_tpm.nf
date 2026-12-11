@@ -12,7 +12,7 @@ process salmon_tpm {
 
     tag "rna_cohort"
     label 'process_low'
-    publishDir "${params.outdir}/tpm_calculation", mode: 'copy'
+    publishDir "${params.outdir}/mode_${params.mode}/tpm_calculation", mode: 'copy'
 
     conda "${moduleDir}/python_env.yaml"
 

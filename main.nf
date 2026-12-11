@@ -158,15 +158,12 @@ workflow {
         }
 
     /*
-     * star_index / bwa_index are deliberately NOT bound here.
-     * Local variables of those names previously shadowed the imported
-     * star_index and bwa_index PROCESSES, which are called further down.
+     * Reference files are opened inside each mode, so a mode only needs the files it uses:
+     *   mode 1  reads only
+     *   mode 2  reads + adapters
+     *   mode 3  reads + adapters + reference, GTF, known SNPs / indels (+ the Mutect2 resources)
+     * checkIfExists stops the run at launch if one of them is missing.
      */
-    reference       = file(params.reference,     checkIfExists: true)
-    adapters        = file(params.adapters,      checkIfExists: true)
-    gtf             = file(params.gtf,           checkIfExists: true)
-    known_snps      = file(params.known_snps,    checkIfExists: true)
-    known_indels    = file(params.known_indels,  checkIfExists: true)
 
 
     // Workflow steps
@@ -174,10 +171,10 @@ workflow {
     def executionMode = params.mode.toString().toInteger()
 
     /*
-     * No index/cache build flags remain. STAR, BWA, the reference sidecars and
-     * the VEP cache all use storeDir, so they skip themselves when already
-     * present. Any boolean param that IS added later must still be coerced
-     * with .toString().toBoolean(): under the v2 parser a CLI override such as
+     * STAR, BWA, Salmon, Sequenza, the reference sidecars and the VEP cache all use
+     * storeDir, so they skip themselves when already present. The force_rebuild_* params
+     * (nextflow.config) bypass one cache for a single run. Every boolean param must be
+     * coerced with .toString().toBoolean(): under the v2 parser a CLI override such as
      * `--flag false` arrives as the STRING "false", which is truthy.
      */
 
@@ -207,6 +204,8 @@ workflow {
         log.info "           Trim reads + FastQC            "
         log.info "=========================================="
         log.info "=========================================="
+
+        adapters = file(params.adapters, checkIfExists: true)
 
         // Trim reads
         trim = trim_reads(reads_ch, adapters)
@@ -250,6 +249,18 @@ workflow {
                 Relaunch with -profile docker (the default when no -profile is given), -profile apptainer or -profile singularity.
                 """.stripIndent()
         }
+
+        /*
+         * Reference files for mode 3.
+         * star_index / bwa_index are deliberately NOT bound here: local variables of
+         * those names previously shadowed the imported star_index and bwa_index
+         * PROCESSES, which are called further down.
+         */
+        reference       = file(params.reference,     checkIfExists: true)
+        adapters        = file(params.adapters,      checkIfExists: true)
+        gtf             = file(params.gtf,           checkIfExists: true)
+        known_snps      = file(params.known_snps,    checkIfExists: true)
+        known_indels    = file(params.known_indels,  checkIfExists: true)
 
 
         // Trim reads

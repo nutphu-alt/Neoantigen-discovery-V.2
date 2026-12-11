@@ -3,7 +3,7 @@ process annotation_VEP {
 
     tag "${branch}"
     label 'process_medium'
-    publishDir { "${params.outdir}/${branch}/annotated" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/${branch}/annotated" }, mode: 'copy'
 
     // container is set in nextflow.config, pinned to the cache version
 

@@ -17,7 +17,7 @@ process filter_neusomatic_vcf {
 
     tag "${sample_type}_${sample_id}"
     label 'process_low'
-    publishDir { "${params.outdir}/variants/neusomatic/${sample_type}" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/variants/neusomatic/${sample_type}" }, mode: 'copy'
 
     conda "${moduleDir}/bcftools_env.yaml"
 

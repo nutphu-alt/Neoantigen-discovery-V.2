@@ -22,7 +22,7 @@ process compare_branches {
 
     tag "all_branches"
     label 'process_low'
-    publishDir "${params.outdir}/comparison", mode: 'copy'
+    publishDir "${params.outdir}/mode_${params.mode}/comparison", mode: 'copy'
 
     conda "${moduleDir}/r_env_compare.yml"
 

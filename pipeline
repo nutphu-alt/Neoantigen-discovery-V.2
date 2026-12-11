@@ -9,7 +9,8 @@ Run:  nextflow run main.nf --mode 3 -profile docker
       docker is also the default when no -profile is given; without Docker use
       -profile apptainer or -profile singularity
       long runs: copy tools/launch_template.sh into a run folder (frees disk space as it goes)
-Results: results_<run date>/  (set the date with --run_date when resuming on a later day)
+Results: results_<run date>/mode_<1|2|3>/  (set the date with --run_date when resuming on a later day)
+Inputs:  mode 1 needs the reads only, mode 2 also the adapters, mode 3 every file below
 
 .
 ├── main.nf                         entry workflow; branch table P1-P6 near the consensus stage
@@ -72,7 +73,10 @@ data/
 └── reference_cache/                indices and VEP cache, built on the first run
 Exome / panel data: also set target_bed to your capture kit's BED file.
 
-Outputs (results_<run date>/)
+Outputs -- every mode has its own folder, so modes never overwrite each other:
+  results_<run date>/mode_1/   fastqc_reports/, pipeline_info/
+  results_<run date>/mode_2/   fastqc_reports/, pipeline_info/ (+ trimmed_reads/ with publish_intermediates = true)
+  results_<run date>/mode_3/   as below
 ├── trimmed_reads/ aligned_bams/ split_n_cigar/ BQSR_unsplit/     only with publish_intermediates = true
 ├── deduplicated_bams/ BQSR/        metrics and tables always; BAMs only with publish_intermediates = true
 ├── copy_number/sequenza/<tumour>/  human only: _confints_CP.txt (purity, ploidy), _segments.txt, alternative solutions, plots

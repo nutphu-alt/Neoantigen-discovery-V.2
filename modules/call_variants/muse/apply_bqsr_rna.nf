@@ -23,7 +23,7 @@ process apply_bqsr_rna {
     tag "${sample_type}_${sample_id}"
     label 'process_medium'
     // FASTQ/BAM copies are published only with publish_intermediates = true (saves disk space)
-    publishDir { "${params.outdir}/BQSR_unsplit/${sample_type}" }, mode: 'copy', enabled: params.publish_intermediates.toString().toBoolean()
+    publishDir { "${params.outdir}/mode_${params.mode}/BQSR_unsplit/${sample_type}" }, mode: 'copy', enabled: params.publish_intermediates.toString().toBoolean()
 
     conda "${moduleDir}/../../base_score_recalibration/gatk_env.yaml"   // same env as BQSR -- no new environment
 

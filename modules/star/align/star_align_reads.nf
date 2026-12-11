@@ -4,7 +4,7 @@ process star_align_reads {
     tag "${sample_type}_${sample_id}"
     label 'process_high'
     // FASTQ/BAM copies are published only with publish_intermediates = true (saves disk space)
-    publishDir { "${params.outdir}/aligned_bams/${sample_type}" }, mode: 'copy', enabled: params.publish_intermediates.toString().toBoolean()
+    publishDir { "${params.outdir}/mode_${params.mode}/aligned_bams/${sample_type}" }, mode: 'copy', enabled: params.publish_intermediates.toString().toBoolean()
 
     conda "${moduleDir}/star_env.yaml"
 

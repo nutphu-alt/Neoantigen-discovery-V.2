@@ -14,7 +14,7 @@ process salmon_quant {
 
     tag "${sample_id}"
     label 'process_medium'
-    publishDir "${params.outdir}/salmon", mode: 'copy'
+    publishDir "${params.outdir}/mode_${params.mode}/salmon", mode: 'copy'
 
     conda "${moduleDir}/salmon_env.yaml"
 

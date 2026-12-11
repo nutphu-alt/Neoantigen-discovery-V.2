@@ -1,0 +1,16 @@
+# Input data, caches and run outputs -- never commit these
+data/
+work/
+results_*/
+.nextflow/
+.nextflow.log*
+*.pid
+run_date.txt
+hollow.log
+run.stdout
+
+# Python / R / editor leftovers
+__pycache__/
+*.pyc
+.Rhistory
+.DS_Store

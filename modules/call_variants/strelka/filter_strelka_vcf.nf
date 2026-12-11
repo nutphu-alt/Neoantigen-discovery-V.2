@@ -13,7 +13,7 @@ process filter_strelka_vcf {
 
     tag "${sample_type}_${sample_id}"
     label 'process_low'
-    publishDir { "${params.outdir}/variants/strelka/${sample_type}" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/variants/strelka/${sample_type}" }, mode: 'copy'
 
     conda "${moduleDir}/bcftools_env.yaml"
 

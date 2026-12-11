@@ -12,7 +12,7 @@ process split_n_cigar {
     tag "${sample_type}_${sample_id}"
     label 'process_medium'
     // FASTQ/BAM copies are published only with publish_intermediates = true (saves disk space)
-    publishDir { "${params.outdir}/split_n_cigar/${sample_type}" }, mode: 'copy', enabled: params.publish_intermediates.toString().toBoolean()
+    publishDir { "${params.outdir}/mode_${params.mode}/split_n_cigar/${sample_type}" }, mode: 'copy', enabled: params.publish_intermediates.toString().toBoolean()
 
     conda "${moduleDir}/gatk_env.yaml"
 

@@ -12,7 +12,7 @@ process sequenza_fit {
 
     tag "${tumor_id}"
     label 'process_medium'
-    publishDir { "${params.outdir}/copy_number/sequenza/${tumor_id}" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/copy_number/sequenza/${tumor_id}" }, mode: 'copy'
 
     conda "${moduleDir}/sequenza_r_env.yaml"
 

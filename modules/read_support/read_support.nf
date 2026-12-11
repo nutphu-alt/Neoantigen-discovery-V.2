@@ -16,7 +16,7 @@ process read_support {
 
     tag "${branch}"
     label 'process_low'
-    publishDir { "${params.outdir}/${branch}/read_support" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/${branch}/read_support" }, mode: 'copy'
 
     conda "${moduleDir}/../intersect_vcf/bcftools_env.yaml"
 

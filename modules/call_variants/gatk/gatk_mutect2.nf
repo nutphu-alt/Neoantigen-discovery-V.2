@@ -3,7 +3,7 @@ process gatk_mutect2 {
 
     tag "${sample_type}_${tumor_id}_vs_normal"
     label 'process_medium'
-    publishDir { "${params.outdir}/variants/gatk/${sample_type}" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/variants/gatk/${sample_type}" }, mode: 'copy'
 
     conda "${moduleDir}/gatk_env.yaml"
 

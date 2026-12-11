@@ -30,7 +30,7 @@ process consensus_callers {
 
     tag "${branch}"
     label 'process_low'
-    publishDir { "${params.outdir}/${branch}/consensus" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/${branch}/consensus" }, mode: 'copy'
 
     conda "${moduleDir}/bcftools_env.yaml"
 

@@ -2,7 +2,7 @@ process merge_annotation {
 
     tag "${branch}"
     label 'process_low'
-    publishDir { "${params.outdir}/${branch}/neoantigen_candidates" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/${branch}/neoantigen_candidates" }, mode: 'copy'
 
     conda "${moduleDir}/r_env_merge.yml"
 

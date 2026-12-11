@@ -11,7 +11,7 @@
  */
 process multiqc {
 
-    publishDir "${params.outdir}/multiqc", mode: 'copy'
+    publishDir "${params.outdir}/mode_${params.mode}/multiqc", mode: 'copy'
 
     conda "${moduleDir}/multiqc_env.yaml"
 

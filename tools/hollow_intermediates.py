@@ -52,6 +52,10 @@ KEEP_SCRATCH = (".vcf", ".vcf.gz", ".tbi", ".csi", ".idx", ".log", ".txt", ".jso
 SCRATCH_MIN_BYTES = 50 * 1024 ** 2
 
 
+class HollowError(Exception):
+    """A file could not be hollowed safely; stop hollowing, keep the disk guard."""
+
+
 def log(fh, msg):
     line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
     print(line, file=fh, flush=True)
@@ -118,13 +122,18 @@ def hollow_file(path, work_real, dry, fh):
     if dry:
         log(fh, f"DRY   {freed / 1024**3:8.2f} GB  {path}")
         return freed
-    subprocess.run(["fallocate", "--punch-hole", "--offset", "0", "--length", str(st.st_size), path],
-                   check=True)
+    # A failure raises HollowError: main() then stops hollowing for this pass but still runs
+    # the disk guard (a filesystem without punch-hole support, e.g. NFS or WSL's /mnt/c, must
+    # not switch off the low-disk stop).
+    r = subprocess.run(["fallocate", "--punch-hole", "--offset", "0", "--length", str(st.st_size), path],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise HollowError(f"fallocate --punch-hole failed on {path}: {r.stderr.strip()} "
+                          f"(does this filesystem support punch-hole?)")
     os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns), follow_symlinks=False)
     after = os.lstat(path)
     if after.st_size != st.st_size or after.st_mtime_ns != st.st_mtime_ns:
-        log(fh, f"ERROR size/mtime changed: {path}")
-        sys.exit(2)
+        raise HollowError(f"size/mtime changed: {path}")
     log(fh, f"HOLLOW {freed / 1024**3:8.2f} GB  {path}")
     return freed
 
@@ -234,39 +243,46 @@ def main():
     work_real = os.path.realpath(args.work)
     total = 0
 
-    if args.keep:
-        pass                                   # keep_intermediates = true: no file is touched
-    elif args.final:
-        for exitcode in glob.glob(os.path.join(work_real, "*", "*", ".exitcode")):
-            d = os.path.dirname(exitcode)
-            try:
-                with open(exitcode) as f:
-                    if f.read().strip() != "0":
-                        continue
-            except OSError:
-                continue
-            for p in files_in(d, FASTQ + BAM):
-                total += hollow_file(p, work_real, args.dry_run, fh)
-        log(fh, f"FINAL pass: {total / 1024**3:.1f} GB freed")
-    else:
-        idx = read_trace(args.trace)
-        for (proc, tag), kind, consumers in build_rules(args.rna, args.dna_tumor, args.dna_normal, args.human):
-            d = done_dir(work_real, idx, proc, tag)
-            if not d:
-                continue
-            if not all(done(idx, cp, ct) for cp, ct in consumers):
-                continue
-            paths = files_in(d, scratch=True) if kind == "scratch" else files_in(d, kind)
-            for p in paths:
-                total += hollow_file(p, work_real, args.dry_run, fh)
-        if total:
-            log(fh, f"pass: {total / 1024**3:.1f} GB freed")
+    failed = False
+    try:
+        if args.keep:
+            pass                               # keep_intermediates = true: no file is touched
+        elif args.final:
+            for exitcode in glob.glob(os.path.join(work_real, "*", "*", ".exitcode")):
+                d = os.path.dirname(exitcode)
+                try:
+                    with open(exitcode) as f:
+                        if f.read().strip() != "0":
+                            continue
+                except OSError:
+                    continue
+                for p in files_in(d, FASTQ + BAM):
+                    total += hollow_file(p, work_real, args.dry_run, fh)
+            log(fh, f"FINAL pass: {total / 1024**3:.1f} GB freed")
+        else:
+            idx = read_trace(args.trace)
+            for (proc, tag), kind, consumers in build_rules(args.rna, args.dna_tumor, args.dna_normal, args.human):
+                d = done_dir(work_real, idx, proc, tag)
+                if not d:
+                    continue
+                if not all(done(idx, cp, ct) for cp, ct in consumers):
+                    continue
+                paths = files_in(d, scratch=True) if kind == "scratch" else files_in(d, kind)
+                for p in paths:
+                    total += hollow_file(p, work_real, args.dry_run, fh)
+            if total:
+                log(fh, f"pass: {total / 1024**3:.1f} GB freed")
+    except (HollowError, OSError) as e:
+        failed = True
+        log(fh, f"ERROR {e} -- hollowing stopped for this pass ({total / 1024**3:.1f} GB freed); the disk guard still runs")
 
     ok = disk_guard(args, fh)
     # work dir may not exist yet in the first second after launch: measure its parent then
     free = shutil.disk_usage(work_real if os.path.exists(work_real) else os.path.dirname(work_real)).free / 1024 ** 3
     log(fh, f"status: work disk free {free:.0f} GB" + (" (keep_intermediates: nothing freed)" if args.keep else "")
         + ("" if ok else " (LOW)"))
+    if failed:
+        sys.exit(2)
 
 
 if __name__ == "__main__":

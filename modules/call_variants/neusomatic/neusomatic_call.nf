@@ -3,7 +3,7 @@ process neusomatic_call {
 
     tag "${sample_type}_${tumor_id}_vs_normal"
     label 'process_high'
-    publishDir { "${params.outdir}/variants/neusomatic/${sample_type}" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/variants/neusomatic/${sample_type}" }, mode: 'copy'
 
     container 'msahraeian/neusomatic:0.2.1'     // pinned in nextflow.config as well
 

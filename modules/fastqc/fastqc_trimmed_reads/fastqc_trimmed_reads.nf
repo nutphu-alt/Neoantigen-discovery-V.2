@@ -2,7 +2,7 @@
 process fastqc_trimmed_reads {
 
     tag "${sample_type}_${sample_id}"
-    publishDir "${params.outdir}/fastqc_reports", mode: 'copy'
+    publishDir "${params.outdir}/mode_${params.mode}/fastqc_reports", mode: 'copy'
 
     conda "${moduleDir}/fastqc_env.yaml"
 

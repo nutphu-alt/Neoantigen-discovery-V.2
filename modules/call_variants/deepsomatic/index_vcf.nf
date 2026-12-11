@@ -17,7 +17,7 @@ process index_deepsomatic_vcf {
 
     tag "${sample_type}_${sample_id}"
     label 'process_low'
-    publishDir { "${params.outdir}/variants/deepsomatic/${sample_type}" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/variants/deepsomatic/${sample_type}" }, mode: 'copy'
 
     conda "${moduleDir}/bcftools_env.yaml"
 

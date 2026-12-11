@@ -35,7 +35,7 @@ cd "$RUN"
 [ "${1:-}" = "new" ] && rm -f run_date.txt
 [ -s run_date.txt ] || date +%F > run_date.txt
 RUN_DATE=$(cat run_date.txt)
-OUTDIR=$PIPE/${RESULTS_PREFIX}$RUN_DATE
+OUTDIR=$PIPE/${RESULTS_PREFIX}$RUN_DATE                 # mode 3 results go to $OUTDIR/mode_3/
 
 # Apptainer only: its temporary files go beside the run, because /tmp is often too small
 if [ "$PROFILE" = "apptainer" ]; then
@@ -66,7 +66,7 @@ HUMAN_ARG=(); [ "$SPECIES" = "homo_sapiens" ] && HUMAN_ARG=(--human)    # Sequen
 ids() { ls "$RAW/$1" | sed -n 's/_1\.fastq\.gz$//p' | sort | tr '\n' ' '; }
 # shellcheck disable=SC2046
 HOLLOW=(python3 "$PIPE/tools/hollow_intermediates.py" --work "$RUN/work"
-        --trace "$OUTDIR/pipeline_info/trace.txt" "${HUMAN_ARG[@]}" "${KEEP_ARG[@]}"
+        --trace "$OUTDIR/mode_3/pipeline_info/trace.txt" "${HUMAN_ARG[@]}" "${KEEP_ARG[@]}"
         --rna $(ids tumor_rna) --dna-tumor $(ids tumor_dna) --dna-normal $(ids normal_dna)
         --log "$RUN/hollow.log" --outdir-fs "$PIPE" --min-free-gb "$MIN_FREE_GB")
 

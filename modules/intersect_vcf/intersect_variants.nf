@@ -18,7 +18,7 @@ process intersect_variants {
 
     tag "${mode}_${caller}"
     label 'process_low'
-    publishDir { "${params.outdir}/variants/intersect/${mode}/${caller}" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/variants/intersect/${mode}/${caller}" }, mode: 'copy'
 
     conda "${moduleDir}/bcftools_env.yaml"
 
@@ -39,7 +39,7 @@ process intersect_variants {
      * One sample in the set (e.g. a patient with a single tumour DNA sample):
      * "in every sample" is that sample's own PASS set, so the VCF is copied.
      * bcftools isec is not used there because it expects two or more files.
-     * NOT yet tested with real tools.
+     * Used with real tools by the HCC1143 run (one tumour DNA sample -> dna_only set).
      */
     def tumour_list = tumor_vcfs instanceof List ? tumor_vcfs : [tumor_vcfs]
     def n_tumour = tumour_list.size()

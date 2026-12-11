@@ -6,6 +6,7 @@
 #                           <allele_depths.tsv> <sample_types.tsv>
 #                           <tumor_purity> <clonal_pvalue> <clonal_min_depth>
 #                           <consensus_callers.tsv> <keep_unmatched: true|false>
+#                           <sequenza_confints|none> <sequenza_segments|none>
 #
 # Caller vote and expression filter:
 #   consensus_callers.tsv  from the consensus_callers process: which callers called each
@@ -41,8 +42,8 @@ args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 13L) {
   stop(paste("Usage: merge_annotation.R <vep.txt> <expressed_genes.csv> <out.csv> <out_by_variant.csv>",
              "<allele_depths.tsv> <sample_types.tsv> <tumor_purity> <clonal_pvalue> <clonal_min_depth>",
-             "... <sequenza_confints|none> <sequenza_segments|none>",
-             "<consensus_callers.tsv> <keep_unmatched: true|false>"),
+             "<consensus_callers.tsv> <keep_unmatched: true|false>",
+             "<sequenza_confints|none> <sequenza_segments|none>"),
        call. = FALSE)
 }
 vep_file     <- args[1]

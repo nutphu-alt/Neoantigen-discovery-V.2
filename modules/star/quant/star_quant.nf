@@ -19,7 +19,7 @@ process star_quant {
 
     tag "${sample_type}_${sample_id}"
     label 'process_high'
-    publishDir "${params.outdir}/salmon/star_quant_logs", mode: 'copy', pattern: '*_Log.final.out'
+    publishDir "${params.outdir}/mode_${params.mode}/salmon/star_quant_logs", mode: 'copy', pattern: '*_Log.final.out'
 
     conda "${moduleDir}/star_env.yaml"
 

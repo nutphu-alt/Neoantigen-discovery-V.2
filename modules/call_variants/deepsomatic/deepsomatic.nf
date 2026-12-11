@@ -3,7 +3,7 @@ process deepsomatic_call {
 
     tag "${sample_type}_${tumor_id}_vs_normal"
     label 'process_high'
-    publishDir { "${params.outdir}/variants/deepsomatic/${sample_type}" }, mode: 'copy'
+    publishDir { "${params.outdir}/mode_${params.mode}/variants/deepsomatic/${sample_type}" }, mode: 'copy'
 
     container 'google/deepsomatic:1.10.0'
 

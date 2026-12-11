@@ -4,8 +4,8 @@ process remove_duplicate {
     tag "${sample_type}_${sample_id}"
     label 'process_medium'
     // the BAM is published only with publish_intermediates = true (saves disk space); metrics always
-    publishDir { "${params.outdir}/deduplicated_bams/${sample_type}" }, mode: 'copy', pattern: '*.{bam,bai}', enabled: params.publish_intermediates.toString().toBoolean()
-    publishDir { "${params.outdir}/deduplicated_bams/${sample_type}" }, mode: 'copy', pattern: '*_dedup_metrics.txt'
+    publishDir { "${params.outdir}/mode_${params.mode}/deduplicated_bams/${sample_type}" }, mode: 'copy', pattern: '*.{bam,bai}', enabled: params.publish_intermediates.toString().toBoolean()
+    publishDir { "${params.outdir}/mode_${params.mode}/deduplicated_bams/${sample_type}" }, mode: 'copy', pattern: '*_dedup_metrics.txt'
 
     conda "${moduleDir}/picard_env.yaml"
 

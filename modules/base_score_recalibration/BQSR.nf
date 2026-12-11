@@ -4,8 +4,8 @@ process BQSR {
     tag "${sample_type}_${sample_id}"
     label 'process_medium'
     // the BAM is published only with publish_intermediates = true (saves disk space); the table always
-    publishDir { "${params.outdir}/BQSR/${sample_type}" }, mode: 'copy', pattern: '*.{bam,bai}', enabled: params.publish_intermediates.toString().toBoolean()
-    publishDir { "${params.outdir}/BQSR/${sample_type}" }, mode: 'copy', pattern: '*_BQSR.table'
+    publishDir { "${params.outdir}/mode_${params.mode}/BQSR/${sample_type}" }, mode: 'copy', pattern: '*.{bam,bai}', enabled: params.publish_intermediates.toString().toBoolean()
+    publishDir { "${params.outdir}/mode_${params.mode}/BQSR/${sample_type}" }, mode: 'copy', pattern: '*_BQSR.table'
 
     conda "${moduleDir}/gatk_env.yaml"
 
