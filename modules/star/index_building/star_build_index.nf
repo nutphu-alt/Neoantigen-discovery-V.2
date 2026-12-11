@@ -7,16 +7,18 @@ process star_index {
     /*
      * Permanent cache -- built once, skipped on every later run.
      * To use an index you built yourself, place it at
-     *   ${params.reference_cache}/star/${params.genome_version}/star_index/
+     *   ${params.reference_cache}/star/${params.genome_version}/sjdb<read_length - 1>_<GTF base name>/star_index/
      * and this process will be skipped automatically; there is no flag to set.
+     *
+     * The folder is keyed on read_length (--sjdbOverhang) and the GTF's file name, so a
+     * new read length or a renamed GTF gets its own index instead of silently reusing
+     * the old one. A GTF replaced IN PLACE is still not detected (trap 1 in nextflow.config):
+     * delete the cache folder then. There is no force-rebuild switch for this step.
      *
      * The STAR version is pinned in star_env.yaml because an index is NOT
      * portable between STAR releases.
      */
-    // per-tool switch -- cache bypassed for this run when force_rebuild_star is true
-    storeDir { params.force_rebuild_star.toString().toBoolean()
-                 ? null
-                 : "${params.reference_cache}/star/${params.genome_version}" }
+    storeDir { "${params.reference_cache}/star/${params.genome_version}/sjdb${(params.read_length as int) - 1}_${file(params.gtf.toString()).baseName}" }
 
     conda "${moduleDir}/star_env.yaml"
 

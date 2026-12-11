@@ -80,7 +80,7 @@ All other settings, including mouse, are in `nextflow.config`.
 
 **Exome or whole genome.** The callers are set up for exome data. For whole-genome data, change three settings in `nextflow.config`: `strelka = ""`, `deepsomatic_model = "WGS"` and `muse_sump_dna = "-G"`.
 
-**Reference indices are built once.** The STAR, BWA and other indices are built on the first mode 3 run and kept in `data/reference_cache/`. Changing `--read_length` or the GTF later does **not** rebuild the cached STAR index. Delete `data/reference_cache/star/GRCh38` first, or add `--force_rebuild_star true` to build a fresh index for that run only (the cached one is kept).
+**Reference indices are built once.** The STAR, BWA and other indices are built on the first mode 3 run and kept in `data/reference_cache/`. A new `--read_length` or a GTF with a new file name gets its own STAR index, built on the next run. If you replace a reference file but keep its name, delete its folder in `data/reference_cache/` first, or the old index is reused.
 
 ### Mode 1: check raw reads
 
