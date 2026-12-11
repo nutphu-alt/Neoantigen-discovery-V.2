@@ -1,0 +1,6 @@
+name: multiqc_env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bioconda::multiqc=1.35       # latest release on Bioconda (checked 2026-12-11)

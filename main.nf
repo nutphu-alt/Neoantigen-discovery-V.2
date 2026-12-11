@@ -80,6 +80,7 @@ include { sequenza_seqz }                           from './modules/sequenza/seq
 include { sequenza_fit }                            from './modules/sequenza/sequenza_fit.nf'
 include { merge_annotation }                        from './modules/merge_annotation/merge_annotation.nf'
 include { compare_branches }                        from './modules/compare_branches/compare_branches.nf'
+include { multiqc }                                 from './modules/multiqc/multiqc.nf'
 
 
 /*
@@ -211,7 +212,7 @@ workflow {
         trim = trim_reads(reads_ch, adapters)
 
         // FastQC on trimmed reads
-        fastqc_trimmed_reads(trim)
+        fastqc_trimmed_reads(trim.reads)
 
     }
 
@@ -255,9 +256,9 @@ workflow {
         trim = trim_reads(reads_ch, adapters)
 
         // Separate trimmed reads by sample type
-        tumor_rna_trimmed_ch  = trim.filter { sample_type, _sample_id, _reads -> sample_type == 'tumor_rna' }
-        tumor_dna_trimmed_ch  = trim.filter { sample_type, _sample_id, _reads -> sample_type == 'tumor_dna' }
-        normal_dna_trimmed_ch = trim.filter { sample_type, _sample_id, _reads -> sample_type == 'normal_dna' }
+        tumor_rna_trimmed_ch  = trim.reads.filter { sample_type, _sample_id, _reads -> sample_type == 'tumor_rna' }
+        tumor_dna_trimmed_ch  = trim.reads.filter { sample_type, _sample_id, _reads -> sample_type == 'tumor_dna' }
+        normal_dna_trimmed_ch = trim.reads.filter { sample_type, _sample_id, _reads -> sample_type == 'normal_dna' }
 
 
         /*
@@ -568,8 +569,10 @@ workflow {
          * salmon_reference is storeDir-cached; its inputs are values, so it is a value channel.
          */
         salmon_ref    = salmon_reference(reference, gtf)
-        rna_tx_bams   = star_quant(tumor_rna_trimmed_ch, star_index_files, salmon_ref).bam
-        salmon_dirs   = salmon_quant(rna_tx_bams, salmon_ref).quant
+        star_q        = star_quant(tumor_rna_trimmed_ch, star_index_files, salmon_ref)
+        rna_tx_bams   = star_q.bam
+        salmon_q      = salmon_quant(rna_tx_bams, salmon_ref)
+        salmon_dirs   = salmon_q.quant
             .map { _id, dir -> dir }
             .toSortedList { a, b -> a.name <=> b.name }     // fixed TPM column order
         tpm = salmon_tpm(salmon_dirs, salmon_ref)
@@ -633,6 +636,18 @@ workflow {
             .toSortedList { a, b -> a.name <=> b.name }
 
         compare_branches(all_consensus_tables, all_caller_vcfs)
+
+        /*
+         * MultiQC -- one QC report for the run, from logs and metrics the steps above
+         * already write: trimming, STAR (expression run), duplicates, BQSR, Salmon.
+         */
+        qc_files = trim.log
+            .mix(star_q.log,
+                 dedup.metrics.map    { _type, _id, metrics -> metrics },
+                 base_recal.table.map { _type, _id, table -> table },
+                 salmon_q.quant.map   { _id, dir -> dir })
+            .collect()
+        multiqc(qc_files)
 
     }
 

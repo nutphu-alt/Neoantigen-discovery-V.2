@@ -107,6 +107,8 @@ Runs the full analysis. Mutect2 and Strelka2 are combined with a third caller to
 
 The candidates are in `<branch>/neoantigen_candidates/neoantigen_candidates_by_variant.csv`. We recommend **P4** (see Results).
 
+A QC report for the whole run (trimming, STAR, duplicates, BQSR and Salmon) is written to `multiqc/multiqc_report.html` by MultiQC.
+
 *\*NeuSomatic is for non-commercial use only.*
 
 <p align="center">

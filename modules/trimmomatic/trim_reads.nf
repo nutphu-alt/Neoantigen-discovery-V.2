@@ -27,7 +27,8 @@ process trim_reads {
      * downstream uses them. They are still visible in the task work directory.
      */
     output:
-    tuple val(sample_type), val(sample_id), path("trimmed_${sample_id}_{1,2}_paired.fastq.gz")
+    tuple val(sample_type), val(sample_id), path("trimmed_${sample_id}_{1,2}_paired.fastq.gz"), emit: reads
+    path("${sample_id}_trimmomatic.log"),                                                       emit: log    // read for MultiQC (mode 3)
 
     script:
     """
@@ -38,12 +39,14 @@ process trim_reads {
         trimmed_${sample_id}_2_paired.fastq.gz \
         trimmed_${sample_id}_2_unpaired.fastq.gz \
         ILLUMINACLIP:${adapters}:${params.trimmomatic_clip} \
-        ${params.trimmomatic_qual}
+        ${params.trimmomatic_qual} \
+        2> ${sample_id}_trimmomatic.log || { cat ${sample_id}_trimmomatic.log >&2; exit 1; }
     """
 
     stub:
     """
     touch trimmed_${sample_id}_1_paired.fastq.gz
     touch trimmed_${sample_id}_2_paired.fastq.gz
+    touch ${sample_id}_trimmomatic.log
     """
 }

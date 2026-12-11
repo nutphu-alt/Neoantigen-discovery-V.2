@@ -42,7 +42,8 @@ Results: results_<run date>/  (set the date with --run_date when resuming on a l
 │   │                               (alignment mode, Salmon 2.12.0), salmon_tpm (bin/salmon_tpm.py)
 │   ├── sequenza/                   human only: gc_wiggle (cached), seqz (bam2seqz + binning), fit   Sequenza 3.0.0
 │   ├── merge_annotation/           per branch
-│   └── compare_branches/           runs bin/compare_branches.R once
+│   ├── compare_branches/           runs bin/compare_branches.R once
+│   └── multiqc/                    one QC report for the run (MultiQC 1.35)
 ├── tools/
 │   ├── launch_template.sh          start / resume a long run
 │   └── hollow_intermediates.py     frees the disk space of finished intermediate files
@@ -90,4 +91,5 @@ Outputs (results_<run date>/)
 │                                   (both end with the Consensus and Callers columns)
 ├── comparison/                     caller_pass_counts.tsv, branch_summary.tsv, branch_site_matrix.tsv,
 │                                   branch_overlap_unanimous.tsv, branch_overlap_voted.tsv
+├── multiqc/                        multiqc_report.html (+ _data/): trimming, STAR, duplicates, BQSR, Salmon
 └── pipeline_info/                  trace.txt, report.html, timeline.html
