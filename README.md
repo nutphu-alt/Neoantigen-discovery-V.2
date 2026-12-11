@@ -116,15 +116,7 @@ The candidates are in `<branch>/neoantigen_candidates/neoantigen_candidates_by_v
 
 ### Output columns
 
-Each branch writes `neoantigen_candidates_by_variant.csv`, with one row per mutation and gene. Three example rows from P4 on HCC1395 (IL), with some columns left out:
-
-| SYMBOL | Protein_position | Amino_acids | mean_TPM | Consensus | Callers |
-|---|---|---|---|---|---|
-| TP53 | 175 | R/H | 70.7 | 3-of-3 | gatk;strelka;deepsomatic |
-| TAPBP | 260 | T/R | 58.9 | 2-of-3 | strelka;deepsomatic |
-| COL6A1 | 721 | N/S | 91.6 | 2-of-3 | strelka;deepsomatic |
-
-All columns:
+Each branch writes `neoantigen_candidates_by_variant.csv`, with one row per mutation and gene.
 
 | Columns | Meaning |
 |---|---|
