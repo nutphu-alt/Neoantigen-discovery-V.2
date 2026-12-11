@@ -95,7 +95,7 @@ Trims the reads, then checks them again with FastQC. Use it to test the trimming
 ### Mode 3: find neoantigen candidates
 
 ```bash
-nextflow run main.nf --mode 3 --target_bed targets.bed
+nextflow run main.nf --mode 3
 ```
 
 Runs the full analysis. Mutect2 and Strelka2 are combined with a third caller to give six branches:
