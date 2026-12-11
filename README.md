@@ -134,7 +134,7 @@ All columns:
 | `cDNA_position`, `CDS_position`, `Protein_position` | Position of the mutation in the transcript and in the protein |
 | `Codons`, `Amino_acids` | Codon and amino acid change, reference/mutant (`R/H` = arginine to histidine) |
 | `TPM_<sample>`, `mean_TPM` | Gene expression in each tumor RNA sample, and their mean |
-| `n_transcripts` | Number of transcripts with this mutation |
+| `n_transcripts` | Number of annotated transcripts in which this mutation changes the protein (missense). It comes from the gene annotation, not from the reads |
 | `DNA_ALT_reads`, `RNA_ALT_reads` | Reads with the mutation, added up over the tumor DNA or RNA samples |
 | `DNA_VAF_mean`, `RNA_VAF_mean` | Mean fraction of reads with the mutation (variant allele frequency) |
 | `Clonal` | `clonal` (in all tumor cells), `subclonal` (in some), `low_depth` (too few reads to tell) or `no_cnv_data` (chrX or chrY, human only) |
